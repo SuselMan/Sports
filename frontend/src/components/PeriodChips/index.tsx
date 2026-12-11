@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useEffect, useState } from 'react';
+import React, { useMemo, useRef, useLayoutEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import type { ExerciseRecordResponse } from '@shared/Exercise.model';
@@ -8,6 +8,13 @@ import styles from './styles.module.css';
 dayjs.extend(isoWeek);
 
 type Granularity = 'day' | 'week' | 'month' | 'year';
+
+const PAGE_SIZE = 24;
+const MAX_CHIPS = PAGE_SIZE * 5;
+
+function initialWindow(range: DateRangeValue) {
+  return { range, anchor: range, start: -PAGE_SIZE, end: PAGE_SIZE };
+}
 
 function getGranularity(range: DateRangeValue): Granularity {
   const days = dayjs(range.to).startOf('day').diff(dayjs(range.from).startOf('day'), 'day') + 1;
@@ -20,18 +27,14 @@ function getGranularity(range: DateRangeValue): Granularity {
 type ChipData = {
   key: string;
   label: string;
+  title?: string;
   from: string;
   to: string;
   selected: boolean;
   active: boolean;
 };
 
-function buildChips(
-  granularity: Granularity,
-  anchor: string,
-  selectedFrom: string,
-  records: ExerciseRecordResponse[],
-): ChipData[] {
+function indexRecords(records: ExerciseRecordResponse[]) {
   const daySet = new Set<string>();
   const monthSet = new Set<string>();
   const yearSet = new Set<string>();
@@ -43,18 +46,28 @@ function buildChips(
     yearSet.add(d.format('YYYY'));
   }
 
-  const anchorDay = dayjs(anchor);
+  return { daySet, monthSet, yearSet };
+}
+
+function buildChips(
+  granularity: Granularity,
+  { anchor, start, end }: ReturnType<typeof initialWindow>,
+  selectedFrom: string,
+  { daySet, monthSet, yearSet }: ReturnType<typeof indexRecords>,
+): ChipData[] {
+  const anchorDay = dayjs(anchor.from);
   const sel = dayjs(selectedFrom);
   const chips: ChipData[] = [];
 
   switch (granularity) {
     case 'day': {
       const center = anchorDay.startOf('day');
-      for (let i = -7; i <= 6; i++) {
+      for (let i = start; i < end; i++) {
         const d = center.add(i, 'day');
         chips.push({
           key: d.format('YYYY-MM-DD'),
           label: d.format('dd D'),
+          title: d.format('DD.MM.YYYY'),
           from: d.startOf('day').toISOString(),
           to: d.endOf('day').toISOString(),
           selected: d.isSame(sel, 'day'),
@@ -66,7 +79,7 @@ function buildChips(
     case 'week': {
       const center = anchorDay.startOf('isoWeek');
       const selWeekStart = sel.startOf('isoWeek');
-      for (let i = -6; i <= 5; i++) {
+      for (let i = start; i < end; i++) {
         const ws = center.add(i, 'week');
         let active = false;
         for (let d = 0; d < 7; d++) {
@@ -78,6 +91,7 @@ function buildChips(
         chips.push({
           key: ws.format('YYYY-MM-DD'),
           label: `W${ws.isoWeek()}`,
+          title: `${ws.format('DD.MM.YYYY')} – ${ws.endOf('isoWeek').format('DD.MM.YYYY')}`,
           from: ws.toISOString(),
           to: ws.endOf('isoWeek').toISOString(),
           selected: ws.isSame(selWeekStart, 'day'),
@@ -88,11 +102,12 @@ function buildChips(
     }
     case 'month': {
       const center = anchorDay.startOf('month');
-      for (let i = -6; i <= 5; i++) {
+      for (let i = start; i < end; i++) {
         const ms = center.add(i, 'month');
         chips.push({
           key: ms.format('YYYY-MM'),
           label: ms.format('MMM'),
+          title: ms.format('MM.YYYY'),
           from: ms.toISOString(),
           to: ms.endOf('month').toISOString(),
           selected: sel.isSame(ms, 'month'),
@@ -103,7 +118,7 @@ function buildChips(
     }
     case 'year': {
       const center = anchorDay.startOf('year');
-      for (let i = -3; i <= 2; i++) {
+      for (let i = start; i < end; i++) {
         const ys = center.add(i, 'year');
         chips.push({
           key: ys.format('YYYY'),
@@ -130,54 +145,79 @@ export function PeriodChips({
   onChange: (v: DateRangeValue) => void;
   records: ExerciseRecordResponse[];
 }) {
-  const [anchor, setAnchor] = useState(range.from);
-  const chipClickRef = useRef(false);
+  const [chipWindow, setChipWindow] = useState(() => initialWindow(range));
+  const scroller = useRef<HTMLDivElement>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
+  const scrollAnchor = useRef<{ chip: HTMLElement; contentLeft: number; viewportLeft: number } | null>(null);
+  const granularity = getGranularity(range);
+  const recordIndex = useMemo(() => indexRecords(records), [records]);
 
-  const granularity = useMemo(() => getGranularity(range), [range]);
-
-  // When range changes externally (quick filter, arrows, date picker) — re-center.
-  // When range changes from our own chip click — keep anchor stable.
-  useEffect(() => {
-    if (chipClickRef.current) {
-      chipClickRef.current = false;
-    } else {
-      setAnchor(range.from);
-    }
-  }, [range.from]);
+  // Changes from the calendar, quick filters or arrows start a fresh window.
+  if (range !== chipWindow.range) {
+    setChipWindow(initialWindow(range));
+  }
 
   const chips = useMemo(
-    () => buildChips(granularity, anchor, range.from, records),
-    [granularity, anchor, range.from, records],
+    () => buildChips(granularity, chipWindow, range.from, recordIndex),
+    [granularity, chipWindow, range.from, recordIndex],
   );
 
-  // If selected range falls outside visible chips, re-center
-  useEffect(() => {
-    if (chips.length === 0) return;
-    const from = dayjs(range.from);
-    const first = dayjs(chips[0].from);
-    const last = dayjs(chips[chips.length - 1].to);
-    if (from.isBefore(first) || from.isAfter(last)) {
-      setAnchor(range.from);
+  useLayoutEffect(() => {
+    const viewport = scroller.current;
+    const pending = scrollAnchor.current;
+    scrollAnchor.current = null;
+    if (viewport && pending && viewport.contains(pending.chip)) {
+      // Keep the first visible chip in place when dates are inserted or removed before it.
+      const contentLeft = pending.chip.getBoundingClientRect().left + viewport.scrollLeft;
+      viewport.scrollLeft = pending.viewportLeft + contentLeft - pending.contentLeft;
     }
-  }, [range.from, chips]);
+  }, [chipWindow]);
 
-  const selectedRef = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const viewport = scroller.current;
+    const selected = selectedRef.current;
+    if (viewport && selected) {
+      viewport.scrollLeft = selected.offsetLeft - (viewport.clientWidth - selected.offsetWidth) / 2;
+    }
+  }, [chipWindow.anchor, granularity]);
 
-  useEffect(() => {
-    selectedRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'center',
-    });
-  }, [range.from]);
+  const handleScroll: React.UIEventHandler<HTMLDivElement> = (event) => {
+    if (scrollAnchor.current) return;
+    const viewport = event.currentTarget;
+    const { scrollLeft, scrollWidth, clientWidth } = viewport;
+    const threshold = clientWidth / 2;
+    const nearStart = scrollLeft < threshold;
+    const nearEnd = scrollWidth - scrollLeft - clientWidth < threshold;
+    if (!nearStart && !nearEnd) return;
+
+    const firstVisible = Array.from(viewport.children).find((child): child is HTMLElement => (
+      child instanceof HTMLElement && child.offsetLeft + child.offsetWidth > scrollLeft
+    ));
+    if (!firstVisible) return;
+    scrollAnchor.current = {
+      chip: firstVisible,
+      contentLeft: firstVisible.getBoundingClientRect().left + scrollLeft,
+      viewportLeft: scrollLeft,
+    };
+
+    const { start, end } = chipWindow;
+    if (nearStart) {
+      const nextStart = start - PAGE_SIZE;
+      setChipWindow({ ...chipWindow, start: nextStart, end: Math.min(end, nextStart + MAX_CHIPS) });
+    } else {
+      const nextEnd = end + PAGE_SIZE;
+      setChipWindow({ ...chipWindow, start: Math.max(start, nextEnd - MAX_CHIPS), end: nextEnd });
+    }
+  };
 
   const handleChipClick = (chip: ChipData) => {
-    chipClickRef.current = true;
-    onChange({ from: chip.from, to: chip.to });
+    const next = { from: chip.from, to: chip.to };
+    setChipWindow({ ...chipWindow, range: next });
+    onChange(next);
   };
 
   return (
-    <div className={styles.root}>
+    <div ref={scroller} className={styles.root} onScroll={handleScroll}>
       {chips.map((chip) => (
         <button
           key={chip.key}
@@ -187,6 +227,9 @@ export function PeriodChips({
             chip.active && styles.active,
             chip.selected && styles.selected,
           ].filter(Boolean).join(' ')}
+          title={chip.title}
+          aria-label={chip.title ? `${chip.label}, ${chip.title}` : chip.label}
+          aria-pressed={chip.selected}
           onClick={() => handleChipClick(chip)}
         >
           {chip.label}

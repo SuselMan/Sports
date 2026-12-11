@@ -1,7 +1,10 @@
 .root {
+  position: relative;
   display: flex;
   gap: 6px;
   overflow-x: auto;
+  overflow-anchor: none;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   padding: 2px;
