@@ -34,6 +34,7 @@
 }
 
 .body {
+  padding-right: calc(var(--spacing-sm) + 84px);
   font-size: var(--font-size-sm);
   color: var(--main-text-color);
 }

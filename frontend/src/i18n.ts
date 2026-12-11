@@ -76,6 +76,7 @@ const resources = {
         weightKg: 'Weight (kg)',
         note: 'Note',
         repsLabel: 'Reps',
+        weightLabel: 'Weight',
         durationLabel: 'duration',
         musclesLabel: 'muscles',
         fallbackExerciseName: 'Exercise',
@@ -202,6 +203,7 @@ const resources = {
         weightKg: 'Вес (кг)',
         note: 'Заметка',
         repsLabel: 'Повторы',
+        weightLabel: 'Вес',
         durationLabel: 'длительность',
         musclesLabel: 'мышцы',
         fallbackExerciseName: 'Упражнение',
@@ -278,7 +280,7 @@ const resources = {
         title: 'Ejercicios', addTitle: 'Agregar ejercicio', editTitle: 'Editar ejercicio', name: 'Nombre', type: 'Tipo', muscles: 'Músculos', kindReps: 'REPS', kindTime: 'TIME', delete: 'Eliminar',
       },
       records: {
-        addTitle: 'Agregar registro', editTitle: 'Editar registro', exercise: 'Ejercicio', date: 'Fecha', reps: 'Repeticiones', durationMs: 'Duración (ms)', durationMin: 'Duración (min)', weightKg: 'Peso (kg)', note: 'Nota', repsLabel: 'reps', durationLabel: 'duración', musclesLabel: 'músculos', fallbackExerciseName: 'Ejercicio',
+        addTitle: 'Agregar registro', editTitle: 'Editar registro', exercise: 'Ejercicio', date: 'Fecha', reps: 'Repeticiones', durationMs: 'Duración (ms)', durationMin: 'Duración (min)', weightKg: 'Peso (kg)', note: 'Nota', repsLabel: 'reps', weightLabel: 'Peso', durationLabel: 'duración', musclesLabel: 'músculos', fallbackExerciseName: 'Ejercicio',
       },
       actions: { cancel: 'Cancelar', save: 'Guardar' },
       statistics: {
@@ -310,7 +312,7 @@ const resources = {
         title: 'Exercices', addTitle: 'Ajouter un exercice', editTitle: 'Modifier un exercice', name: 'Nom', type: 'Type', muscles: 'Muscles', kindReps: 'REPS', kindTime: 'TIME', delete: 'Supprimer',
       },
       records: {
-        addTitle: 'Ajouter un enregistrement', editTitle: 'Modifier un enregistrement', exercise: 'Exercice', date: 'Date', reps: 'Répétitions', durationMs: 'Durée (ms)', durationMin: 'Durée (min)', weightKg: 'Poids (kg)', note: 'Note', repsLabel: 'répétitions', durationLabel: 'durée', musclesLabel: 'muscles', fallbackExerciseName: 'Exercice',
+        addTitle: 'Ajouter un enregistrement', editTitle: 'Modifier un enregistrement', exercise: 'Exercice', date: 'Date', reps: 'Répétitions', durationMs: 'Durée (ms)', durationMin: 'Durée (min)', weightKg: 'Poids (kg)', note: 'Note', repsLabel: 'répétitions', weightLabel: 'Poids', durationLabel: 'durée', musclesLabel: 'muscles', fallbackExerciseName: 'Exercice',
       },
       actions: { cancel: 'Annuler', save: 'Enregistrer' },
       statistics: {
@@ -342,7 +344,7 @@ const resources = {
         title: 'Exercícios', addTitle: 'Adicionar exercício', editTitle: 'Editar exercício', name: 'Nome', type: 'Tipo', muscles: 'Músculos', kindReps: 'REPS', kindTime: 'TIME', delete: 'Excluir',
       },
       records: {
-        addTitle: 'Adicionar registro', editTitle: 'Editar registro', exercise: 'Exercício', date: 'Data', reps: 'Repetições', durationMs: 'Duração (ms)', durationMin: 'Duração (min)', weightKg: 'Peso (kg)', note: 'Nota', repsLabel: 'repetições', durationLabel: 'duração', musclesLabel: 'músculos', fallbackExerciseName: 'Exercício',
+        addTitle: 'Adicionar registro', editTitle: 'Editar registro', exercise: 'Exercício', date: 'Data', reps: 'Repetições', durationMs: 'Duração (ms)', durationMin: 'Duração (min)', weightKg: 'Peso (kg)', note: 'Nota', repsLabel: 'repetições', weightLabel: 'Peso', durationLabel: 'duração', musclesLabel: 'músculos', fallbackExerciseName: 'Exercício',
       },
       actions: { cancel: 'Cancelar', save: 'Salvar' },
       statistics: {
@@ -374,7 +376,7 @@ const resources = {
         title: '练习', addTitle: '添加练习', editTitle: '编辑练习', name: '名称', type: '类型', muscles: '肌群', kindReps: 'REPS', kindTime: 'TIME', delete: '删除',
       },
       records: {
-        addTitle: '添加记录', editTitle: '编辑记录', exercise: '练习', date: '日期', reps: '次数', durationMs: '时长 (毫秒)', durationMin: '时长 (分钟)', weightKg: '重量 (千克)', note: '备注', repsLabel: '次数', durationLabel: '时长', musclesLabel: '肌群', fallbackExerciseName: '练习',
+        addTitle: '添加记录', editTitle: '编辑记录', exercise: '练习', date: '日期', reps: '次数', durationMs: '时长 (毫秒)', durationMin: '时长 (分钟)', weightKg: '重量 (千克)', note: '备注', repsLabel: '次数', weightLabel: '重量', durationLabel: '时长', musclesLabel: '肌群', fallbackExerciseName: '练习',
       },
       actions: { cancel: '取消', save: '保存' },
       statistics: {
@@ -406,7 +408,7 @@ const resources = {
         title: 'व्यायाम', addTitle: 'व्यायाम जोड़ें', editTitle: 'व्यायाम संपादित करें', name: 'नाम', type: 'प्रकार', muscles: 'मसल्स', kindReps: 'REPS', kindTime: 'TIME', delete: 'हटाएं',
       },
       records: {
-        addTitle: 'रिकॉर्ड जोड़ें', editTitle: 'रिकॉर्ड संपादित करें', exercise: 'व्यायाम', date: 'तारीख', reps: 'रिप्स', durationMs: 'अवधि (मि.से.)', durationMin: 'अवधि (मिनट)', weightKg: 'वजन (किग्रा.)', note: 'नोट', repsLabel: 'रिप्स', durationLabel: 'अवधि', musclesLabel: 'मसल्स', fallbackExerciseName: 'व्यायाम',
+        addTitle: 'रिकॉर्ड जोड़ें', editTitle: 'रिकॉर्ड संपादित करें', exercise: 'व्यायाम', date: 'तारीख', reps: 'रिप्स', durationMs: 'अवधि (मि.से.)', durationMin: 'अवधि (मिनट)', weightKg: 'वजन (किग्रा.)', note: 'नोट', repsLabel: 'रिप्स', weightLabel: 'वजन', durationLabel: 'अवधि', musclesLabel: 'मसल्स', fallbackExerciseName: 'व्यायाम',
       },
       actions: { cancel: 'रद्द करें', save: 'सेव' },
       statistics: {
@@ -438,7 +440,7 @@ const resources = {
         title: 'التمارين', addTitle: 'إضافة تمرين', editTitle: 'تعديل تمرين', name: 'الاسم', type: 'النوع', muscles: 'العضلات', kindReps: 'REPS', kindTime: 'TIME', delete: 'حذف',
       },
       records: {
-        addTitle: 'إضافة سجل', editTitle: 'تعديل سجل', exercise: 'تمرين', date: 'تاريخ', reps: 'تكرارات', durationMs: 'المدة (مللي ثانية)', durationMin: 'المدة (دقائق)', weightKg: 'الوزن (كجم)', note: 'ملاحظة', repsLabel: 'تكرارات', durationLabel: 'المدة', musclesLabel: 'العضلات', fallbackExerciseName: 'تمرين',
+        addTitle: 'إضافة سجل', editTitle: 'تعديل سجل', exercise: 'تمرين', date: 'تاريخ', reps: 'تكرارات', durationMs: 'المدة (مللي ثانية)', durationMin: 'المدة (دقائق)', weightKg: 'الوزن (كجم)', note: 'ملاحظة', repsLabel: 'تكرارات', weightLabel: 'الوزن', durationLabel: 'المدة', musclesLabel: 'العضلات', fallbackExerciseName: 'تمرين',
       },
       actions: { cancel: 'إلغاء', save: 'حفظ' },
       statistics: {
@@ -470,7 +472,7 @@ const resources = {
         title: 'ব্যায়াম', addTitle: 'ব্যায়াম যোগ করুন', editTitle: 'ব্যায়াম সম্পাদনা করুন', name: 'নাম', type: 'ধরন', muscles: 'মাংসপেশী', kindReps: 'REPS', kindTime: 'TIME', delete: 'মুছুন',
       },
       records: {
-        addTitle: 'রেকর্ড যোগ করুন', editTitle: 'রেকর্ড সম্পাদনা করুন', exercise: 'ব্যায়াম', date: 'তারিখ', reps: 'রিপস', durationMs: 'সময়কাল (মিলিসেকেন্ড)', durationMin: 'সময়কাল (মিনিট)', weightKg: 'ওজন (কেজি)', note: 'নোট', repsLabel: 'রিপস', durationLabel: 'সময়কাল', musclesLabel: 'মাংসপেশী', fallbackExerciseName: 'ব্যায়াম',
+        addTitle: 'রেকর্ড যোগ করুন', editTitle: 'রেকর্ড সম্পাদনা করুন', exercise: 'ব্যায়াম', date: 'তারিখ', reps: 'রিপস', durationMs: 'সময়কাল (মিলিসেকেন্ড)', durationMin: 'সময়কাল (মিনিট)', weightKg: 'ওজন (কেজি)', note: 'নোট', repsLabel: 'রিপস', weightLabel: 'ওজন', durationLabel: 'সময়কাল', musclesLabel: 'মাংসপেশী', fallbackExerciseName: 'ব্যায়াম',
       },
       actions: { cancel: 'বাতিল', save: 'সংরক্ষণ' },
       statistics: {

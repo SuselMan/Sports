@@ -47,7 +47,9 @@ export function ExerciseRecordCard({
   showName?: boolean;
   showReps?: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { weight } = record;
+  const hasWeight = weight != null && Number.isFinite(weight) && weight !== 0;
   const onCardKeyDown: React.KeyboardEventHandler<HTMLDivElement> = (e) => {
     if (!onOpen) return;
     if (e.target !== e.currentTarget) return;
@@ -117,15 +119,16 @@ export function ExerciseRecordCard({
             )}
         </h3>
       )}
-      {
-            showReps && (
-            <div className={styles.body}>
-              {record.kind === 'REPS'
-                ? `${t('records.repsLabel')} : ${record.repsAmount ?? 0}`
-                : `${formatDuration(record.durationMs ?? 0)}`}
-            </div>
-            )
-        }
+      {showReps && (
+        <div className={styles.body}>
+          {record.kind === 'REPS'
+            ? `${t('records.repsLabel')}: ${record.repsAmount ?? 0}`
+            : formatDuration(record.durationMs ?? 0)}
+          {hasWeight && `, ${t('records.weightLabel')}: ${new Intl.NumberFormat(i18n.language, {
+            style: 'unit', unit: 'kilogram', maximumSignificantDigits: 21,
+          }).format(weight)}`}
+        </div>
+      )}
       {showMuscles && !!record.exercise?.muscles?.length && (
         <div className={styles.caption}>
           {t('records.musclesLabel')}
