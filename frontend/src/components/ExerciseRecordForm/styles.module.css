@@ -113,3 +113,9 @@
 :global([data-theme="dark"]) .root input[type="date"] {
   color-scheme: dark;
 }
+
+.weightChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}

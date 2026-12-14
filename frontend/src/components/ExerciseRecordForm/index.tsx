@@ -3,10 +3,11 @@ import dayjs from 'dayjs';
 import { isMobile } from 'react-device-detect';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import type { Exercise } from '@shared/Exercise.model';
+import type { Exercise, ExerciseRecordResponse } from '@shared/Exercise.model';
 import type { Muscles } from '@shared/Shared.model';
 import Input from '@uikit/components/Input/Input';
 import Button from '@uikit/components/Button/Button';
+import Chip from '@uikit/components/Chip/Chip';
 import Toggle from '@uikit/components/Toggle/Toggle';
 import DatePicker from '@uikit/components/DatePicker/DatePicker';
 import styles from './styles.module.css';
@@ -28,12 +29,14 @@ export type ExerciseRecordFormValue = {
 
 export function ExerciseRecordForm({
   exercises,
+  records,
   form,
   onChange,
   initialMuscleFilter,
   onClose,
 }: {
   exercises: Exercise[];
+  records: ExerciseRecordResponse[];
   form: ExerciseRecordFormValue;
   onChange: (next: ExerciseRecordFormValue) => void;
   initialMuscleFilter?: Muscles[];
@@ -81,6 +84,25 @@ export function ExerciseRecordForm({
     }
     return result;
   }, [exercises, query, muscleFilter]);
+
+  const suggestedWeights = React.useMemo(() => {
+    if (!form.exerciseId) return [];
+    const weights = new Map<number, { count: number; lastDate: string }>();
+    for (const { exerciseId, archived, weight, date } of records) {
+      if (exerciseId !== form.exerciseId || archived || !weight || !Number.isFinite(weight)) continue;
+      const previous = weights.get(weight);
+      weights.set(weight, {
+        count: (previous?.count ?? 0) + 1,
+        lastDate: previous && previous.lastDate > date ? previous.lastDate : date,
+      });
+    }
+    return [...weights.entries()]
+      .sort(([weightA, a], [weightB, b]) => (
+        b.count - a.count || b.lastDate.localeCompare(a.lastDate) || weightA - weightB
+      ))
+      .slice(0, 5)
+      .map(([weight]) => weight);
+  }, [records, form.exerciseId]);
 
   const pickExercise = (e: Exercise) => {
     const defaults = getLastRecordDefaults(e._id);
@@ -237,6 +259,19 @@ export function ExerciseRecordForm({
         value={form.weight || ''}
         onChange={(e) => onChange({ ...form, weight: (e.target as HTMLInputElement).value })}
       />
+      {suggestedWeights.length > 0 && (
+        <div className={styles.weightChips} role="group" aria-label={t('records.weightKg')}>
+          {suggestedWeights.map((weight) => (
+            <Chip
+              key={weight}
+              selected={Number(form.weight) === weight}
+              onClick={() => onChange({ ...form, weight: String(weight) })}
+            >
+              {weight}
+            </Chip>
+          ))}
+        </div>
+      )}
       {/* <Input */}
       {/*  label={t('records.note')} */}
       {/*  value={form.note || ''} */}
