@@ -19,6 +19,7 @@ import { useDateRangeStore } from '../../store/filters';
 import { ExerciseRecordCard } from '../../components/ExerciseRecordCard';
 import { ExerciseGroupCard } from '../../components/ExerciseGroupCard';
 import { ExerciseRecordForm, ExerciseRecordFormValue } from '../../components/ExerciseRecordForm';
+import { MetricForm, MetricFormValue } from '../../components/MetricForm';
 import { MetricRecordForm, MetricRecordFormValue } from '../../components/MetricRecordForm';
 import { MetricRecordCard } from '../../components/MetricRecordCard';
 import { MusclesMap } from '../../components/MusclesMap';
@@ -33,7 +34,7 @@ import {
   getMetricRecordsLocal,
   getMetricsLocal,
 } from '../../offline/repo';
-import { upsertExerciseRecordLocal, upsertMetricRecordLocal } from '../../offline/mutations';
+import { upsertExerciseRecordLocal, upsertMetricLocal, upsertMetricRecordLocal } from '../../offline/mutations';
 import styles from './styles.module.css';
 
 const Home: React.FC<{ mapSex?: MapSex }> = ({ mapSex = 'male' }) => {
@@ -83,6 +84,7 @@ const Home: React.FC<{ mapSex?: MapSex }> = ({ mapSex = 'male' }) => {
     | 'RecordType'
     | 'ExerciseCreate'
     | 'ExerciseEdit'
+    | 'MetricDefinitionCreate'
     | 'MetricCreate'
     | 'MetricEdit'
     | null;
@@ -95,6 +97,7 @@ const Home: React.FC<{ mapSex?: MapSex }> = ({ mapSex = 'male' }) => {
     date: range.from,
   });
   const [muscleFilterForForm, setMuscleFilterForForm] = useState<Muscles[]>([]);
+  const [metricDefinition, setMetricDefinition] = useState<MetricFormValue>({ name: '', unit: 'count', muscles: [] });
   const [metricEditId, setMetricEditId] = useState<string | null>(null);
   const [metricForm, setMetricForm] = useState<MetricRecordFormValue>({
     metricId: '',
@@ -206,7 +209,25 @@ const Home: React.FC<{ mapSex?: MapSex }> = ({ mapSex = 'male' }) => {
 
   const openAddMetricRecord = () => {
     setMetricForm({ metricId: '', date: range.from });
-    setCurrentModal('MetricCreate');
+    if (metrics.length) {
+      setCurrentModal('MetricCreate');
+    } else {
+      setMetricDefinition({ name: '', unit: 'count', muscles: [] });
+      setCurrentModal('MetricDefinitionCreate');
+    }
+  };
+
+  const createMetric = async () => {
+    const name = metricDefinition.name.trim();
+    if (!name || submitting) return;
+    setSubmitting(true);
+    try {
+      const metric = await upsertMetricLocal({ ...metricDefinition, name });
+      setMetricForm({ ...metricForm, metricId: metric._id });
+      setCurrentModal((modal) => (modal === 'MetricDefinitionCreate' ? 'MetricCreate' : modal));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -329,8 +350,9 @@ const Home: React.FC<{ mapSex?: MapSex }> = ({ mapSex = 'male' }) => {
             currentModal === 'RecordType' ? t('home.logWhat')
               : currentModal === 'ExerciseCreate' ? t('records.addTitle')
                 : currentModal === 'ExerciseEdit' ? t('records.editTitle')
-                  : currentModal === 'MetricCreate' ? t('metricRecords.addTitle')
-                    : t('metricRecords.editTitle')
+                  : currentModal === 'MetricDefinitionCreate' ? t('metrics.addTitle')
+                    : currentModal === 'MetricCreate' ? t('metricRecords.addTitle')
+                      : t('metricRecords.editTitle')
           }
           close={() => setCurrentModal(null)}
         >
@@ -352,28 +374,27 @@ const Home: React.FC<{ mapSex?: MapSex }> = ({ mapSex = 'male' }) => {
                 <Button
                   type="active"
                   size="md"
-                  onClick={() => {
-                    setMetricForm({ metricId: '', date: range.from });
-                    setCurrentModal('MetricCreate');
-                  }}
-                  disabled={!metrics.length}
+                  onClick={openAddMetricRecord}
                 >
                   {t('home.logMetric')}
                 </Button>
-                {(!exercises.length || !metrics.length) && (
+                {!exercises.length && (
                   <div className={styles.emptyText}>
-                    {!exercises.length ? (
-                      <div>
-                        <RouterLink to="/exercises?createNew=true">{t('home.createFirstOne')}</RouterLink>
-                      </div>
-                    ) : null}
-                    {!metrics.length ? (
-                      <div>
-                        <RouterLink to="/metrics">{t('nav.metrics')}</RouterLink>
-                      </div>
-                    ) : null}
+                    <RouterLink to="/exercises?createNew=true">{t('home.createFirstOne')}</RouterLink>
                   </div>
                 )}
+              </>
+            )}
+
+            {currentModal === 'MetricDefinitionCreate' && (
+              <>
+                <MetricForm form={metricDefinition} onChange={setMetricDefinition} />
+                <div className={styles.modalActions}>
+                  <Button onClick={() => setCurrentModal(null)}>{t('actions.cancel')}</Button>
+                  <Button onClick={createMetric} disabled={!metricDefinition.name.trim() || submitting}>
+                    {t('actions.save')}
+                  </Button>
+                </div>
               </>
             )}
 
